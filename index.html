@@ -25,10 +25,42 @@ dialog input,dialog select,dialog textarea{width:100%;font:inherit;padding:10px;
 dialog img{max-width:100%}.trap{position:absolute;left:-9999px}
 footer{background:#000;color:#fff;text-align:center;padding:44px 5vw 90px}footer img{width:min(260px,70%)}
 .sizes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sizes button{font:inherit;min-width:40px;padding:6px 10px;border:1px solid #000;background:#fff;cursor:pointer}.sizes button:hover{background:#000;color:#fff}
+</style><style>
+body{background:#000;color:#fff;overflow-x:hidden}
+header{background:#000d;backdrop-filter:blur(10px);border-bottom:1px solid #fff3}header img{filter:none;mix-blend-mode:screen}
+nav a{color:#fff;font-stretch:125%;font-size:.85rem}nav a.on{background:#fff;color:#000}
+#hero{display:none;position:relative;height:68vh;min-height:380px}.home #hero{display:block}
+#dots{width:100%;height:100%;display:block;touch-action:pan-y}
+#hero p{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-stretch:125%;padding:0 16px}
+.tape{display:none;overflow:hidden;white-space:nowrap;background:#fff;color:#000;transform:rotate(-2deg) scale(1.03);padding:10px 0}.home .tape{display:block}
+.tape div{display:inline-block;animation:run 22s linear infinite;font-weight:900;font-stretch:125%;font-size:clamp(1.4rem,4vw,2.6rem)}
+.tape span{margin-right:48px}.tape span:nth-child(even){color:transparent;-webkit-text-stroke:1px #000}
+@keyframes run{to{transform:translateX(-50%)}}
+main{padding-top:60px}h1{font-size:clamp(2.2rem,9vw,7.5rem);font-stretch:62%;font-weight:900;line-height:1;margin-bottom:36px}
+#sub button{background:#000;color:#fff;border-color:#fff}#sub button.on{background:#fff;color:#000}
+#grid{gap:56px 26px;align-items:start}
+@media(min-width:761px){#grid .item:nth-child(3n+2){margin-top:90px}}
+@media(max-width:760px){#grid{gap:36px 12px}}
+.pic{overflow:hidden;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s;clip-path:polygon(0 0,calc(100% - 34px) 0,100% 34px,100% 100%,34px 100%,0 calc(100% - 34px))}
+.pic::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#fff4,transparent 45%);opacity:0;transition:opacity .2s}.pic:hover::after{opacity:1}
+.pic>img{transition:transform .6s}.pic:hover>img{transform:scale(1.07)}.pic button{z-index:2}
+.item h3{font-stretch:125%;font-weight:700}.item p{font-size:1.25rem;font-stretch:62%}
+.sizes button{background:#000;color:#fff;border-color:#fff6}.sizes button:hover{background:#fff;color:#000}
+.thumbs button{border-color:#fff6}.wa{background:#fff;color:#000;border-color:#000;outline-color:#fff}
+footer{border-top:1px solid #fff3}
+@media(prefers-reduced-motion:reduce){.tape div{animation:none}.pic,.pic>img{transition:none}}
+#grid[hidden],#sub[hidden],#product[hidden],h1[hidden]{display:none}
+#product{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;align-items:start}@media(max-width:760px){#product{grid-template-columns:1fr}}
+#product img{max-width:100%;display:block}#big{width:100%}.info{display:flex;flex-direction:column;gap:18px;align-items:flex-start}.info a{color:#fff}
+.info h2{font-size:clamp(2rem,5vw,4rem);font-stretch:62%;font-weight:900;line-height:1}.price{font-size:1.8rem;font-weight:800}
+.sizes button.on{background:#fff;color:#000}.buy{font:inherit;font-weight:900;font-stretch:125%;width:100%;padding:16px;background:#fff;color:#000;border:0;cursor:pointer}
+.details{white-space:pre-line;line-height:1.7;color:#ddd}.thumbs button{max-width:70px}
 </style></head><body>
 <header><a href="#new"><img src="logo.png" alt="ZYX Clothing by Zyxora"></a>
 <nav><a href="#new">New Arrivals</a><a href="#men">Men</a><a href="#women">Women</a><a href="#unisex">Unisex</a><a href="#top">Top</a><a href="#bottom">Bottom</a></nav></header>
-<main><h1 id="heading"></h1><div id="sub"></div><div id="grid">Loading products…</div></main>
+<section id="hero"><canvas id="dots" role="img" aria-label="ZYX"></canvas><p>Wear the third dimension. Touch the letters.</p></section>
+<div class="tape" aria-hidden="true"><div><span>ZYX Clothing</span><span>New Arrivals</span><span>ZYX Clothing</span><span>New Arrivals</span><span>ZYX Clothing</span><span>New Arrivals</span><span>ZYX Clothing</span><span>New Arrivals</span></div></div>
+<main><h1 id="heading"></h1><div id="sub"></div><div id="product" hidden></div><div id="grid">Loading products…</div></main>
 <footer><img src="logo.png" alt="Zyxora"><p>ZYX Clothing is a product of Zyxora LTD.</p></footer>
 <a class="wa" id="wa" target="_blank" rel="noopener">WhatsApp</a>
 <dialog id="box"><form id="form"><h3 id="title"></h3>
@@ -55,8 +87,21 @@ catch{status_.textContent='The order did not go through. Try again or message us
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const names={new:'New Arrivals',men:'Men',women:'Women',unisex:'Unisex',top:'Top',bottom:'Bottom'};
 let view='new',part='',loaded=false;
-const card=([p,i])=>`<article class="item"><div class="pic"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"><button onclick="order(${i})">Order now</button></div>${p.images&&p.images.length>1?'<div class="thumbs">'+p.images.map((u,n)=>`<button type="button" aria-label="Photo ${n+1}" onclick="this.closest('article').querySelector('.pic img').src=this.firstChild.src"><img src="${esc(u)}" alt=""></button>`).join('')+'</div>':''}<h3>${esc(p.name)}</h3><p>৳${esc(p.price)}</p><div class="sizes">${String(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>`<button type="button" data-s="${esc(x)}" onclick="order(${i});size.value=this.dataset.s">${esc(x)}</button>`).join('')}</div></article>`;
+const card=([p])=>`<article class="item"><a class="pic" href="#p-${esc(p.id)}"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"></a></article>`;
+let pick='';
+function show(id){const box_=document.getElementById('product'),i=items.findIndex(p=>p.id==id),p=items[i];pick='';
+if(!p){box_.innerHTML=loaded?'<p>This product is no longer available. <a href="#new">See new arrivals</a></p>':'Loading…';return}
+const s=String(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean),imgs=p.images||[p.image];
+box_.innerHTML=`<div><img id="big" src="${esc(p.image)}" alt="${esc(p.name)}">${imgs.length>1?'<div class="thumbs">'+imgs.map((u,n)=>`<button aria-label="Photo ${n+1}" onclick="big.src=this.firstChild.src"><img src="${esc(u)}" alt=""></button>`).join('')+'</div>':''}</div>
+<div class="info"><a href="#${esc(p.gender||'new')}">Back</a><h2>${esc(p.name)}</h2><p class="price">৳${esc(p.price)}</p>
+<div class="sizes">${s.map(x=>`<button data-s="${esc(x)}" onclick="pick=this.dataset.s;this.parentNode.querySelectorAll('button').forEach(b=>b.className=b==this?'on':'')">${esc(x)}</button>`).join('')}</div>
+<button class="buy" onclick="order(${i});if(pick)size.value=pick">Order now</button>
+${p.details?`<p class="details">${esc(p.details)}</p>`:''}${p.chart?`<h3>Size chart</h3><img src="${esc(p.chart)}" alt="Size chart">`:''}</div>`}
 function render(){
+const h=location.hash.slice(1),one=h.startsWith('p-');
+document.getElementById('product').hidden=!one;
+for(const n of ['heading','sub','grid'])document.getElementById(n).hidden=one;
+if(one){document.querySelectorAll('nav a').forEach(x=>x.className='');return show(h.slice(2))}
 heading.textContent=names[view];
 document.querySelectorAll('nav a').forEach(x=>x.className=x.hash=='#'+view?'on':'');
 const g=['men','women','unisex'].includes(view);
@@ -69,4 +114,21 @@ grid.innerHTML=l.length?l.map(card).join(''):'<p class="empty">New products are 
 function route(){const h=location.hash.slice(1);view=names[h]?h:'new';part='';render();scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 fetch('/api/products').then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>{items=l;loaded=true;render()}).catch(()=>grid.textContent='Products could not load. Please refresh the page.');
+</script><script>
+(()=>{const c=document.getElementById('dots'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let pts=[],W=0,H=0,mx=-999,my=-999;
+function build(){if(!c.clientWidth||c.clientWidth==W&&c.clientHeight==H)return;W=c.width=c.clientWidth;H=c.height=c.clientHeight;
+const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.font='900 100px Archivo,sans-serif';
+const f=Math.min(100*W*.9/g.measureText('ZYX').width,H*.8);g.font=`900 ${f}px Archivo,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('ZYX',W/2,H/2);
+const d=g.getImageData(0,0,W,H).data,step=W<700?5:7;pts=[];
+for(let y=0;y<H;y+=step)for(let i=0;i<W;i+=step)if(d[(y*W+i)*4+3]>128)pts.push({hx:i,hy:y,x:still?i:Math.random()*W,y:still?y:Math.random()*H,s:step-2})}
+function frame(){build();x.clearRect(0,0,W,H);x.fillStyle='#fff';
+for(const p of pts){const dx=p.x-mx,dy=p.y-my,r=Math.hypot(dx,dy);if(!still&&r<90&&r>0){p.x+=dx/r*(90-r)*.25;p.y+=dy/r*(90-r)*.25}
+p.x+=(p.hx-p.x)*.07;p.y+=(p.hy-p.y)*.07;x.fillRect(p.x,p.y,p.s,p.s)}requestAnimationFrame(frame)}
+c.onpointermove=c.onpointerdown=e=>{const b=c.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top};c.onpointerleave=c.onpointerup=()=>{mx=my=-999};
+const home=()=>document.body.classList.toggle('home',!location.hash||location.hash=='#new');addEventListener('hashchange',home);home();
+document.fonts.load('900 100px Archivo').finally(frame);
+if(!still){const g=document.getElementById('grid');let last;const reset=()=>last&&last.removeAttribute('style');
+g.onpointermove=e=>{if(e.pointerType!='mouse')return;const t=e.target.closest('.pic');if(t!==last){reset();last=t}if(!t)return;const b=t.getBoundingClientRect(),a=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height;
+t.style.cssText=`--rx:${(.5-v)*10}deg;--ry:${(a-.5)*10}deg;--gx:${a*100}%;--gy:${v*100}%`};g.onpointerleave=reset}})();
 </script></body></html>
