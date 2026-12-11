@@ -12,13 +12,13 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Wrong admin password' });
 
     if (req.method === 'POST') {
-      const { name, price, sizes, images, chart, gender, type } = req.body;
+      const { name, price, sizes, images, chart, gender, type, details } = req.body;
       if (!name || !price || !Array.isArray(images) || !images.length || images.length > 6) return res.status(400).json({ error: 'Missing details' });
       const id = String(Date.now());
       const urls = await Promise.all(images.map(async (data, i) =>
         (await put(`images/${id}-${i}.jpg`, Buffer.from(data, 'base64'), { access: 'public', contentType: 'image/jpeg' })).url));
       const size = chart ? await put(`charts/${id}.jpg`, Buffer.from(chart, 'base64'), { access: 'public', contentType: 'image/jpeg' }) : null;
-      await put(`products/${id}.json`, JSON.stringify({ id, name, price, sizes, image: urls[0], images: urls, gender, type, chart: size?.url }), { access: 'public', contentType: 'application/json' });
+      await put(`products/${id}.json`, JSON.stringify({ id, name, price, sizes, image: urls[0], images: urls, gender, type, details: String(details || '').slice(0, 2000), chart: size?.url }), { access: 'public', contentType: 'application/json' });
       return res.status(200).json({ ok: true });
     }
     if (req.method === 'DELETE') {
