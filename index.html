@@ -24,6 +24,7 @@ dialog button{font:inherit;font-weight:700;background:#000;color:#fff;border:2px
 dialog input,dialog select,dialog textarea{width:100%;font:inherit;padding:10px;margin:5px 0;border:2px solid #000}
 dialog img{max-width:100%}.trap{position:absolute;left:-9999px}
 footer{background:#000;color:#fff;text-align:center;padding:44px 5vw 90px}footer img{width:min(260px,70%)}
+.sizes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sizes button{font:inherit;min-width:40px;padding:6px 10px;border:1px solid #000;background:#fff;cursor:pointer}.sizes button:hover{background:#000;color:#fff}
 </style></head><body>
 <header><a href="#new"><img src="logo.png" alt="ZYX Clothing by Zyxora"></a>
 <nav><a href="#new">New Arrivals</a><a href="#men">Men</a><a href="#women">Women</a><a href="#top">Top</a><a href="#bottom">Bottom</a></nav></header>
@@ -54,7 +55,7 @@ catch{status_.textContent='The order did not go through. Try again or message us
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const names={new:'New Arrivals',men:'Men',women:'Women',top:'Top',bottom:'Bottom'};
 let view='new',part='',loaded=false;
-const card=([p,i])=>`<article class="item"><div class="pic"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"><button onclick="order(${i})">Order now</button></div>${p.images&&p.images.length>1?'<div class="thumbs">'+p.images.map((u,n)=>`<button type="button" aria-label="Photo ${n+1}" onclick="this.closest('article').querySelector('.pic img').src=this.firstChild.src"><img src="${esc(u)}" alt=""></button>`).join('')+'</div>':''}<h3>${esc(p.name)}</h3><p>৳${esc(p.price)}</p></article>`;
+const card=([p,i])=>`<article class="item"><div class="pic"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"><button onclick="order(${i})">Order now</button></div>${p.images&&p.images.length>1?'<div class="thumbs">'+p.images.map((u,n)=>`<button type="button" aria-label="Photo ${n+1}" onclick="this.closest('article').querySelector('.pic img').src=this.firstChild.src"><img src="${esc(u)}" alt=""></button>`).join('')+'</div>':''}<h3>${esc(p.name)}</h3><p>৳${esc(p.price)}</p><div class="sizes">${String(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>`<button type="button" data-s="${esc(x)}" onclick="order(${i});size.value=this.dataset.s">${esc(x)}</button>`).join('')}</div></article>`;
 function render(){
 heading.textContent=names[view];
 document.querySelectorAll('nav a').forEach(x=>x.className=x.hash=='#'+view?'on':'');
