@@ -27,7 +27,7 @@ footer{background:#000;color:#fff;text-align:center;padding:44px 5vw 90px}footer
 .sizes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sizes button{font:inherit;min-width:40px;padding:6px 10px;border:1px solid #000;background:#fff;cursor:pointer}.sizes button:hover{background:#000;color:#fff}
 </style></head><body>
 <header><a href="#new"><img src="logo.png" alt="ZYX Clothing by Zyxora"></a>
-<nav><a href="#new">New Arrivals</a><a href="#men">Men</a><a href="#women">Women</a><a href="#top">Top</a><a href="#bottom">Bottom</a></nav></header>
+<nav><a href="#new">New Arrivals</a><a href="#men">Men</a><a href="#women">Women</a><a href="#unisex">Unisex</a><a href="#top">Top</a><a href="#bottom">Bottom</a></nav></header>
 <main><h1 id="heading"></h1><div id="sub"></div><div id="grid">Loading products…</div></main>
 <footer><img src="logo.png" alt="Zyxora"><p>ZYX Clothing is a product of Zyxora LTD.</p></footer>
 <a class="wa" id="wa" target="_blank" rel="noopener">WhatsApp</a>
@@ -53,13 +53,13 @@ form.onsubmit=async e=>{e.preventDefault();send.disabled=true;status_.textConten
 try{const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:current.id,...Object.fromEntries(new FormData(form))})});if(!r.ok)throw 0;status_.textContent='Order placed. We will call you to confirm.'}
 catch{status_.textContent='The order did not go through. Try again or message us on WhatsApp.';send.disabled=false}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const names={new:'New Arrivals',men:'Men',women:'Women',top:'Top',bottom:'Bottom'};
+const names={new:'New Arrivals',men:'Men',women:'Women',unisex:'Unisex',top:'Top',bottom:'Bottom'};
 let view='new',part='',loaded=false;
 const card=([p,i])=>`<article class="item"><div class="pic"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"><button onclick="order(${i})">Order now</button></div>${p.images&&p.images.length>1?'<div class="thumbs">'+p.images.map((u,n)=>`<button type="button" aria-label="Photo ${n+1}" onclick="this.closest('article').querySelector('.pic img').src=this.firstChild.src"><img src="${esc(u)}" alt=""></button>`).join('')+'</div>':''}<h3>${esc(p.name)}</h3><p>৳${esc(p.price)}</p><div class="sizes">${String(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>`<button type="button" data-s="${esc(x)}" onclick="order(${i});size.value=this.dataset.s">${esc(x)}</button>`).join('')}</div></article>`;
 function render(){
 heading.textContent=names[view];
 document.querySelectorAll('nav a').forEach(x=>x.className=x.hash=='#'+view?'on':'');
-const g=view=='men'||view=='women';
+const g=['men','women','unisex'].includes(view);
 document.getElementById('sub').innerHTML=g?['','top','bottom'].map(t=>`<button class="${t==part?'on':''}" onclick="part='${t}';render()">${t?names[t]:'All'}</button>`).join(''):'';
 if(!loaded)return;
 let l=items.map((p,i)=>[p,i]);
