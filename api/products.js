@@ -12,19 +12,20 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Wrong admin password' });
 
     if (req.method === 'POST') {
-      const { name, price, sizes, image, chart } = req.body;
-      if (!name || !price || !image) return res.status(400).json({ error: 'Missing details' });
+      const { name, price, sizes, images, chart, gender, type } = req.body;
+      if (!name || !price || !Array.isArray(images) || !images.length || images.length > 6) return res.status(400).json({ error: 'Missing details' });
       const id = String(Date.now());
-      const photo = await put(`images/${id}.jpg`, Buffer.from(image, 'base64'), { access: 'public', contentType: 'image/jpeg' });
+      const urls = await Promise.all(images.map(async (data, i) =>
+        (await put(`images/${id}-${i}.jpg`, Buffer.from(data, 'base64'), { access: 'public', contentType: 'image/jpeg' })).url));
       const size = chart ? await put(`charts/${id}.jpg`, Buffer.from(chart, 'base64'), { access: 'public', contentType: 'image/jpeg' }) : null;
-      await put(`products/${id}.json`, JSON.stringify({ id, name, price, sizes, image: photo.url, chart: size?.url }), { access: 'public', contentType: 'application/json' });
+      await put(`products/${id}.json`, JSON.stringify({ id, name, price, sizes, image: urls[0], images: urls, gender, type, chart: size?.url }), { access: 'public', contentType: 'application/json' });
       return res.status(200).json({ ok: true });
     }
     if (req.method === 'DELETE') {
       const id = String(req.body.id).replace(/\D/g, '');
       if (!id) return res.status(400).json({ error: 'Missing id' });
       const a = await list({ prefix: `products/${id}.` });
-      const b = await list({ prefix: `images/${id}.` });
+      const b = await list({ prefix: `images/${id}` });
       const c = await list({ prefix: `charts/${id}.` });
       const urls = [...a.blobs, ...b.blobs, ...c.blobs].map(x => x.url);
       if (urls.length) await del(urls);
